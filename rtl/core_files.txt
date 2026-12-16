@@ -1,0 +1,1 @@
+rtl/lib/util_pkg.vhd rtl/lib/rom_pkg.vhd rtl/lib/dsp_macc.vhd rtl/lib/matvec.vhd rtl/lib/ram_sdp.vhd rtl/lib/rom_sync.vhd rtl/lib/scalar_unit.vhd rtl/lib/karl_core.vhd rtl/lib/qspi_stream.vhd rtl/lib/uart_rx.vhd rtl/lib/uart_tx.vhd

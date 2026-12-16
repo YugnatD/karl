@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 250" width="1240" height="250" font-family="Helvetica, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b8794"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8794"/></marker></defs><title>Karl model: one token through the network</title><rect width="1240" height="250" fill="#ffffff"/>
+<rect x="250" y="25" width="640" height="200" rx="10" fill="none" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="264" y="47" font-size="14" fill="#52606d" font-weight="600" text-anchor="start">repeated 6 times</text>
+<rect x="95" y="95" width="125" height="70" rx="6" fill="#e8f5e9" stroke="#4f9d5d" stroke-width="1.5"/>
+<text x="157.5" y="126.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">embedding</text>
+<text x="157.5" y="144.0" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">512 × 256</text>
+<rect x="280" y="95" width="80" height="70" rx="6" fill="#fff3e0" stroke="#d98e2b" stroke-width="1.5"/>
+<text x="320.0" y="135.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">RMSNorm</text>
+<rect x="385" y="95" width="150" height="70" rx="6" fill="#fff3e0" stroke="#d98e2b" stroke-width="1.5"/>
+<text x="460.0" y="117.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">attention</text>
+<text x="460.0" y="135.0" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">4 heads, 1 KV head</text>
+<text x="460.0" y="153.0" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">128-token window</text>
+<rect x="600" y="95" width="80" height="70" rx="6" fill="#fff3e0" stroke="#d98e2b" stroke-width="1.5"/>
+<text x="640.0" y="135.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">RMSNorm</text>
+<rect x="705" y="95" width="130" height="70" rx="6" fill="#fff3e0" stroke="#d98e2b" stroke-width="1.5"/>
+<text x="770.0" y="117.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">feed-forward</text>
+<text x="770.0" y="135.0" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">256, 704, 256</text>
+<text x="770.0" y="153.0" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">ReLU²</text>
+<rect x="915" y="95" width="80" height="70" rx="6" fill="#fff3e0" stroke="#d98e2b" stroke-width="1.5"/>
+<text x="955.0" y="135.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">RMSNorm</text>
+<rect x="1020" y="95" width="120" height="70" rx="6" fill="#e8f5e9" stroke="#4f9d5d" stroke-width="1.5"/>
+<text x="1080.0" y="117.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">output</text>
+<text x="1080.0" y="135.0" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">same weights</text>
+<text x="1080.0" y="153.0" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">as embedding</text>
+<text x="40" y="135.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">token</text>
+<text x="1203" y="127.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">next</text>
+<text x="1203" y="145.0" font-size="14" fill="#1f2933" font-weight="600" text-anchor="middle">token</text>
+<circle cx="567" cy="130.0" r="12" fill="#fff" stroke="#7b8794" stroke-width="1.5"/>
+<text x="567" y="135.0" font-size="16" fill="#1f2933" font-weight="400" text-anchor="middle">+</text>
+<circle cx="865" cy="130.0" r="12" fill="#fff" stroke="#7b8794" stroke-width="1.5"/>
+<text x="865" y="135.0" font-size="16" fill="#1f2933" font-weight="400" text-anchor="middle">+</text>
+<polyline points="65,130.0 95,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="220,130.0 280,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="360,130.0 385,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="535,130.0 555,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="579,130.0 600,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="680,130.0 705,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="835,130.0 853,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="877,130.0 915,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="995,130.0 1020,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="1140,130.0 1175,130.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="265,130.0 265,195 567,195 567,142.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="590,130.0 590,195 865,195 865,142.0" fill="none" stroke="#7b8794" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="416" y="213" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">residual (int16)</text>
+<text x="727" y="213" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle">residual (int16)</text></svg>

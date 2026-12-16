@@ -1,0 +1,1 @@
+rtl/lib/actions.vhd rtl/lib/vga_shapes.vhd rtl/lib/seg7.vhd rtl/lib/agent.vhd rtl/lib/terminal.vhd

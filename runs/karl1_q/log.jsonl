@@ -1,0 +1,13 @@
+{"step": 1000, "train": 0.9963, "val": 1.0952, "min": 4.1, "ktok_s": 266}
+{"step": 2000, "train": 1.0183, "val": 1.0973, "min": 6.3, "ktok_s": 349, "val_entier": 1.1173, "val_memes_lots": 1.1172, "sat": ["v", 0.001941680908203125]}
+{"step": 3000, "train": 1.0036, "val": 1.1009, "min": 8.5, "ktok_s": 386}
+{"step": 4000, "train": 1.006, "val": 1.0987, "min": 10.6, "ktok_s": 411, "val_entier": 1.1194, "val_memes_lots": 1.1197, "sat": ["v", 0.0035228729248046875]}
+{"step": 5000, "train": 0.9921, "val": 1.0939, "min": 12.8, "ktok_s": 425, "cmd": {"action": 0.9979, "timer": 0.973, "sans action": 1.0, "reponse switch": 0.9524}}
+{"step": 6000, "train": 0.9993, "val": 1.0899, "min": 15.2, "ktok_s": 432, "val_entier": 1.1105, "val_memes_lots": 1.1106, "sat": ["v", 0.004024505615234375]}
+{"step": 7000, "train": 1.0038, "val": 1.0863, "min": 17.4, "ktok_s": 440}
+{"step": 8000, "train": 0.9777, "val": 1.0829, "min": 19.5, "ktok_s": 448, "val_entier": 1.1021, "val_memes_lots": 1.1021, "sat": ["v", 0.0049381256103515625]}
+{"step": 9000, "train": 1.0046, "val": 1.0794, "min": 21.7, "ktok_s": 453}
+{"step": 10000, "train": 0.9922, "val": 1.0748, "min": 23.9, "ktok_s": 458, "cmd": {"action": 1.0, "timer": 0.9865, "sans action": 1.0, "reponse switch": 0.9626}, "val_entier": 1.0945, "val_memes_lots": 1.0944, "sat": ["v", 0.0048236846923828125]}
+{"step": 11000, "train": 0.9847, "val": 1.0726, "min": 26.2, "ktok_s": 458}
+{"step": 12000, "train": 0.9783, "val": 1.0724, "min": 28.4, "ktok_s": 462, "val_entier": 1.0914, "val_memes_lots": 1.0914, "sat": ["v", 0.00395965576171875]}
+{"step": 12207, "train": 0.9822, "val": 1.0706, "min": 28.9, "ktok_s": 461, "cmd": {"action": 0.9979, "timer": 0.9865, "sans action": 0.9978, "reponse switch": 0.9558}, "val_entier": 1.0932, "val_memes_lots": 1.0929, "cmd_entier": {"action": 0.9979, "timer": 0.973, "sans action": 0.9955, "reponse switch": 0.9626}, "sat": ["rope", 0.005982679286667938]}

@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Bibliotheque C du tokenizer, compilee au premier import
+*.so
+*.o
+
+# Donnees, outils et sorties de build (regenerables, voir README)
+/data/
+/tools/
+/rtl/build/
+
+# Entrainement : on garde seulement les journaux
+/runs/*
+!/runs/*/
+/runs/*/*
+!/runs/*/log.jsonl
+
+# Local : sauvegarde de la flash d'origine (demo Digilent, non redistribuable) et notes personnelles
+/backup/
+/Karl-1.0-projet.md

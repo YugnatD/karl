@@ -1,0 +1,4 @@
+torch==2.14.1
+numpy==2.2.6
+tokenizers==0.23.3
+pyserial==3.5
