@@ -1,1 +1,1 @@
-rtl/lib/actions.vhd rtl/lib/vga_shapes.vhd rtl/lib/seg7.vhd rtl/lib/agent.vhd rtl/lib/terminal.vhd
+rtl/lib/shape_pkg.vhd rtl/lib/coproc.vhd rtl/lib/gpu.vhd rtl/lib/seg_dec.vhd rtl/lib/seg7.vhd rtl/lib/agent.vhd rtl/lib/terminal.vhd

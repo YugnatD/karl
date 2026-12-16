@@ -1,0 +1,8 @@
+{"step": 1000, "train": 0.9222, "val": 1.4166, "val_cmd": 0.6398, "min": 2.2, "ktok_s": 501}
+{"step": 2000, "train": 0.8517, "val": 1.2522, "val_cmd": 0.6189, "min": 4.3, "ktok_s": 509}
+{"step": 3000, "train": 0.8283, "val": 1.1781, "val_cmd": 0.607, "min": 6.4, "ktok_s": 512}
+{"step": 4000, "train": 0.7931, "val": 1.1257, "val_cmd": 0.6039, "min": 8.5, "ktok_s": 514}
+{"step": 5000, "train": 0.7891, "val": 1.0858, "val_cmd": 0.5953, "min": 10.7, "ktok_s": 512, "cmd": {"tout": 0.998, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 0.966, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "87/109"}
+{"step": 6000, "train": 0.7741, "val": 1.0561, "val_cmd": 0.5924, "min": 12.9, "ktok_s": 510}
+{"step": 7000, "train": 0.7683, "val": 1.0383, "val_cmd": 0.5908, "min": 15.0, "ktok_s": 510}
+{"step": 7629, "train": 0.7555, "val": 1.0342, "val_cmd": 0.5906, "min": 16.3, "ktok_s": 510, "cmd": {"tout": 0.998, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 0.966, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "90/109"}

@@ -23,13 +23,13 @@ for x, w, t, u, k in ((640, 300, "bitstream", "2.19 MB", "ext"), (940, 240, "int
 g.frame(200, 130, 1025, 685, "FPGA: XC7A35T, 100 MHz")
 # control column
 g.box(230, 170, 260, 50, "UART", ("115200 8N1",)); g.box(230, 275, 260, 92, "terminal", ("line editor, echo, Ctrl-C", "tokenizer: text to tokens", "and tokens to text"))
-g.box(230, 430, 260, 92, "agent", ("generation loop", "inserts switch state", "after &lt;SW_READ&gt;")); g.box(230, 590, 260, 92, "actions", ("executes action tokens", "timer replays them", "every N seconds"))
-g.box(230, 735, 120, 50, "seg7"); g.box(370, 735, 120, 50, "vga_shapes")
+g.box(230, 430, 260, 92, "agent", ("generation loop", "inserts the value read", "after a &lt;READ&gt;")); g.box(230, 580, 260, 100, "coprocessor", ("runs Karl's programs", "4 tasks, 64 tokens each", "one round every 1 ms"), "cmp")
+g.box(230, 735, 110, 50, "7-seg driver"); g.box(355, 735, 135, 50, "GPU", ("320×240, 8 colours",), "cmp")
 # outside
-g.box(15, 170, 140, 50, "PC terminal", ("picocom",), "ext"); g.box(15, 451, 140, 50, "16 switches", (), "ext"); g.box(15, 611, 140, 50, "16 LEDs", (), "ext"); g.box(15, 705, 140, 44, "7-segment", (), "ext"); g.box(15, 765, 140, 44, "VGA monitor", (), "ext")
+g.box(15, 170, 140, 50, "PC terminal", ("picocom",), "ext"); g.box(15, 560, 140, 50, "inputs", ("16 switches, 5 buttons",), "ext"); g.box(15, 630, 140, 44, "16 LEDs", (), "ext"); g.box(15, 705, 140, 44, "7-segment", (), "ext"); g.box(15, 765, 140, 44, "VGA monitor", (), "ext")
 g.arrow([(155, 195), (230, 195)], both=True); g.arrow([(360, 220), (360, 275)], both=True); g.arrow([(360, 367), (360, 430)], both=True); g.text(370, 403, "tokens", 12, MUT, anchor="start")
-g.arrow([(155, 476), (230, 476)]); g.arrow([(360, 522), (360, 590)]); g.text(370, 560, "generated tokens", 12, MUT, anchor="start")
-g.arrow([(230, 636), (155, 636)]); g.arrow([(290, 682), (290, 735)]); g.arrow([(430, 682), (430, 735)]); g.arrow([(230, 750), (193, 750), (193, 727), (155, 727)]); g.arrow([(430, 785), (430, 797), (155, 797)])
+g.arrow([(155, 595), (230, 595)]); g.arrow([(320, 522), (320, 580)]); g.text(310, 556, "program", 12, MUT, anchor="end"); g.arrow([(400, 580), (400, 522)]); g.text(410, 556, "value read", 12, MUT, anchor="start")
+g.arrow([(230, 652), (155, 652)]); g.arrow([(285, 680), (285, 735)]); g.arrow([(422, 680), (422, 735)]); g.text(432, 712, "draw", 12, MUT, anchor="start"); g.arrow([(230, 750), (193, 750), (193, 727), (155, 727)]); g.arrow([(422, 785), (422, 797), (155, 797)])
 # flash reader
 g.box(760, 160, 260, 56, "qspi_stream", ("quad read, 25 MB/s, stalls SCK",)); g.arrow([(1000, 88), (1000, 160)])
 g.arrow([(760, 188), (525, 188), (525, 321), (490, 321)], True); g.text(535, 180, "vocabulary, once at boot", 12, MUT, anchor="start")

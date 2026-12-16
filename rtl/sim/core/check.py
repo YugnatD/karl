@@ -2,7 +2,7 @@
 import subprocess, sys, numpy as np, torch
 sys.path.insert(0, "karl"); from export import *
 import os; B = os.environ.get("OUT", "rtl/build/core"); m, k = load(sys.argv[1], "cuda"); NT = int(sys.argv[2]); NL = int(sys.argv[3])
-D = {n: torch.from_numpy(np.fromfile(f"data/{n}.bin", np.uint16)[:400000].astype(np.int64)) for n in ("valid", "cmd_train")}
+D = {n: torch.from_numpy(np.fromfile(f"data/v2/{n}.bin", np.uint16)[:400000].astype(np.int64)) for n in ("valid", "cmd_train")}
 S = k.get("scales") or calibrate(m, [D["valid"][i * 12288:(i + 1) * 12288].view(48, 256).cuda() for i in range(4)] + [D["cmd_train"][i * 12288:(i + 1) * 12288].view(48, 256).cuda() for i in range(2)])
 torch.manual_seed(0); P = export(m, S); I = IntKarl(P); open(f"{B}/karl.img", "wb").write(image(P))
 def sim(tok, trace):

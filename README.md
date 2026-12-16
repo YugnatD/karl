@@ -1,33 +1,37 @@
 # Karl
 
-Karl is a 3.3-million-parameter language model that runs entirely on a Digilent Basys 3, a small FPGA board with no external RAM. You plug in a serial terminal, type plain English, and Karl answers. It tells short stories, and it controls the board: LEDs, VGA shapes, the 7-segment display, switches and timers.
+Karl is a 3.3-million-parameter language model that runs entirely on a Digilent Basys 3, a small FPGA board with no external RAM. You plug in a serial terminal and type plain English. Karl answers by **writing a small program**, which a custom coprocessor on the same chip then runs: it drives the LEDs, the 7-segment display and a VGA framebuffer, and reads the switches and buttons.
 
 ```
 Karl
-> turn on LD0
-Ok, LD0 is shining!
-
-> which switches are on?
-SW0 and SW1 are up.
-
-> every second increment the led bus
-Ok, the LEDs count up every second.
-
-> tell me a story about a cat
-Once upon a time, in a small house, there was a little boy named Tim. Tim was a lucky boy because he had a big, harmless cat. [...]
+> blink led 4 every second
+LD4 blinks every second.
+> show 12 * 12 on the display
+The result is on the display.
+> is switch 3 up?
+No, SW3 is down.
+> when the button is pressed toggle led 3
+Ok, I watch the center button.
+> draw a house with a tree
+I drew a house and a tree.
 ```
 
-The tokenizer, the network, the sampling and the actions are all custom VHDL. There is no soft processor, and the PC is only a terminal. The bitstream is built with open-source tools (Yosys, GHDL, nextpnr), without Vivado.
+Behind the first answer, Karl wrote `LOOP TOG LED 4 WAIT 1`. The program keeps running while you talk about something else, next to up to three others.
 
-![Shapes drawn by Karl, captured from the VGA output](docs/vga_shapes.png)
+The tokenizer, the network, the sampling, the coprocessor and the GPU are all custom VHDL. There is no soft processor, and the PC is only a terminal. The bitstream is built with open-source tools (Yosys, GHDL, nextpnr), without Vivado.
+
+![Eight pictures drawn by Karl, captured from the board's VGA output](docs/vga.png)
+
+*Captured from the VGA output. The requests were: a house with a tree, a smiley face, a red heart, the french flag, a boat and a moon, a robot, a rocket, a yellow star and a blue circle.*
 
 | | |
 |---|---|
 | Model | 3,276,800 parameters, int4 weights, 512-token vocabulary |
-| Speed | 13.4 tokens/s, about 1.5 s for a command and 20 s for a story |
-| Context | 128 tokens, roughly 330 characters |
-| Start-up | 5.7 s from flash, no PC needed |
-| Training | about 2 h 45 min on one RTX 3060 |
+| Speed | 13.4 tokens/s, about 2 s for a simple command |
+| Context | 128 tokens, kept from one request to the next |
+| Accuracy | 73 of 80 free-form requests understood ([details](#results)) |
+| Start-up | under 6 s from flash, no PC needed |
+| Training | about 2 h 40 min on one RTX 3060 |
 
 ## Try it
 
@@ -49,20 +53,22 @@ openFPGALoader -b basys3 --reset
 picocom -b 115200 /dev/serial/by-id/*Digilent*if01*
 ```
 
-Press Enter to get the prompt. Backspace works, and Ctrl-C cuts an answer short. The boot-mode jumper must be set to QSPI. This has been tested on one board, whose flash is a Macronix MX25L3233F; other Basys 3 revisions may carry a different chip.
+Press Enter to get the prompt. Backspace works, and Ctrl-C cuts an answer short. Pressing Enter on an empty line makes Karl forget the conversation; running programs continue. The boot-mode jumper must be set to QSPI. The bitstream and the weights go together, so always update both. This has been tested on one board, whose flash is a Macronix MX25L3233F; other Basys 3 revisions may carry a different chip.
 
 ### What you can ask
 
 | Topic | Examples |
 |---|---|
-| LEDs | `turn on led 3 and led 12`, `toggle LD7`, `turn all the leds off` |
-| VGA | `draw a red heart`, `show a yellow star on the screen`, `clear the screen` |
-| 7-segment | `display the number 1234`, `clear the number` |
-| Switches | `is switch 3 up?`, `how many switches are up?` |
-| Timers | `blink led 4 every 2 seconds`, `count down on the leds every 3 seconds`, `stop` |
-| Talk | `who are you?`, `hello`, `tell me a story about a dog` |
+| LEDs | `turn on led 3 and led 12`, `blink led 4 every 2 seconds`, `make a led chaser` |
+| 7-segment | `display the number 1234`, `start a counter on the 7 segment`, `count down from 10` |
+| Drawing | `draw a red heart`, `draw a house with a tree`, `draw the french flag`, `bounce a blue circle` |
+| Reacting | `if switch 4 and switch 5 are up turn on led 15`, `when the button is pressed toggle led 3` |
+| Reading | `is switch 3 up?`, `which switches are up?`, `what is 12 * 7?`, `roll a dice` |
+| Sequences | `turn on led 1 and 2 seconds later turn on led 2` |
+| Stopping | `stop`, `turn off led 4` (also ends its blinking), `reset everything` |
+| Talk | `who are you?`, `tell me a story about a dog` |
 
-Shapes are star, circle, square, triangle and heart, in red, green, blue, yellow, cyan, magenta or white.
+Karl can draw eight shapes (square, circle, triangle, star, heart, moon, diamond, and a triangle pointing down) in seven colours, and combines them into simple objects.
 
 ## How it works
 
@@ -74,11 +80,33 @@ When you type `turn on LD0` and press Enter:
 2. **The prompt goes through the network, one token at a time.** For each token the core reads the six layers from flash in order and uses each weight as it arrives. Only activations and the attention cache live in on-chip memory.
 3. **The core picks the next token.** It scores all 512 candidates and keeps the best. Commands are deterministic. For free text, such as stories, random noise is added to the scores (Gumbel-max sampling, temperature 0.7).
 4. **The agent feeds that token back in,** and repeats until the model produces `<end>`.
-5. **Each generated token is executed or printed.** Here Karl produces `<LED_ON><n0>Ok, LD0 is shining!<end>`. The two action tokens drive the LED directly and the rest is printed. No text is parsed to find commands.
+5. **Program tokens go to the coprocessor, text tokens to the terminal.** Here Karl produces `<ON><LED><n0>LD0 is on.<end>`. The first text token closes the program, which starts at once. No text is parsed to find commands.
 
-Reading switches works the other way round. Karl produces `<SW_READ>`, the board inserts the switches that are up, for example `<n0><n1><SW_END>`, and Karl continues with that information in its context.
+### The coprocessor
 
-Timers run in hardware. `<EVERY><n1><LED_INC>` makes the board replay the action every second, even while Karl is answering something else.
+Each instruction or operand is one token of the model's vocabulary, so the program Karl writes is also the machine code. Nothing is compiled.
+
+| Request | Program |
+|---|---|
+| `turn on LD0 and LD3` | `ON LED 0 3` |
+| `blink led 4 every second` | `LOOP TOG LED 4 WAIT 1` |
+| `show 12 * 12 on the display` | `SET SEG 12 MUL SEG 12` |
+| `when the button is pressed toggle led 3` | `LOOP WHEN BTN 0 TOG LED 3` |
+| `draw a red star` | `CLS DRAW 3 4 2 8 8 4` (shape, x, y, width, height, colour) |
+
+There are four task slots of up to 64 tokens. Every millisecond, the coprocessor runs each task until its next wait. A new program ends the running loops that write to the same outputs, so `turn off led 4` also stops LD4 blinking. Programs that react to a switch or a button are kept. If all four slots are busy, the new program replaces one of them.
+
+Reading works the other way round. Karl produces `<READ><SW><n3>`, the board inserts the value followed by `<GOT>`, and Karl continues with that information in its context:
+
+```
+<user>is switch 3 up?<karl><READ><SW><n3><n0><GOT>No, SW3 is down.<end>
+```
+
+The arithmetic is done by the coprocessor too. For `what is 12 * 7?`, Karl only has to write `SET A 12 MUL A 7 READ A`.
+
+### The GPU
+
+`DRAW` stretches a 64 × 64 shape to the requested size and paints it into a 320 × 240 framebuffer with 8 colours, shown at 640 × 480. Positions use a 16 × 12 grid, so a coordinate is always a single token. `CLS` waits for the vertical blanking, which keeps animations from flickering.
 
 ### Why the flash sets the speed
 
@@ -86,14 +114,14 @@ Every generated token needs every weight once, and the weights (1.74 MB) only fi
 
 | Resource | Used | Available | |
 |---|---|---|---|
-| LUT | 9,969 | 20,800 | 48% |
-| Flip-flops | 7,329 | 41,600 | 18% |
-| Block RAM (36 Kb) | 29 | 50 | 58% |
+| LUT | 9,612 | 20,800 | 46% |
+| Flip-flops | 5,912 | 41,600 | 14% |
+| Block RAM (36 Kb) | 37.5 | 50 | 75% |
 | DSP48 | 11 | 90 | 12% |
 | Flash | 3.95 MB | 4.19 MB | 94% |
-| Clock | 108.0 MHz | 100 MHz needed | |
+| Clock | 106.8 MHz | 100 MHz needed | |
 
-The attention cache takes 24 of the 29 block RAMs.
+The attention cache alone takes 24 block RAMs.
 
 ## The model
 
@@ -109,9 +137,9 @@ Karl is a small Llama-style decoder, simplified where that saves hardware: RMSNo
 | Six layers | 3,145,728 |
 | **Total** | **3,276,800** |
 
-All four attention heads share one key/value head. We compared it with two KV heads on shorter 1-billion-token runs: validation loss was 1.072 with one and 1.064 with two. One head halves the cache, so we kept it.
+All four attention heads share one key/value head. For the first version, we compared it with two KV heads on shorter 1-billion-token runs: validation loss was 1.072 with one and 1.064 with two. One head halves the cache, so we kept it.
 
-The attention cache is circular. Karl can write up to 400 tokens, but each one only attends to the last 128.
+The attention cache is circular. Karl can write up to 400 tokens, but each one only attends to the last 128. Earlier requests stay in that window, so a follow-up can refer to them.
 
 ### Vocabulary
 
@@ -119,70 +147,69 @@ The vocabulary has 512 entries, so the embedding table is only 4% of the model. 
 
 | Entries | Count | Examples |
 |---|---|---|
-| Special tokens | 48 | `<LED_ON>`, `<n5>`, `<EVERY>` |
+| Special tokens | 64 | `<LOOP>`, `<LED>`, `<n5>`, `<READ>` |
 | Single characters | 96 | printable ASCII and newline |
-| Learned pieces, 2 to 8 characters | 368 | `" Lily"`, `" because"`, `" LED"`, `" screen"` |
+| Learned pieces, 2 to 8 characters | 352 | `" little"`, `" switch"`, `" color"`, `" button"` |
 
-The pieces come from a BPE run on a mix of about 80% stories and 20% commands. The candidates were then pruned to those that save the most characters under the greedy matching used by the hardware. On story text, the result averages 2.6 characters per token.
+The pieces come from a BPE run on a mix of stories and commands. The candidates were then pruned to those that save the most characters under the greedy matching used by the hardware. No piece contains two consecutive digits, so numbers are always spelled digit by digit. The result averages 2.7 characters per token on commands and 2.1 on stories.
 
 ### Special tokens
 
 | Token | Meaning |
 |---|---|
 | `<end>` `<user>` `<karl>` | end of text, start of the request, start of the answer |
-| `<n0>` … `<n15>` | LED or switch number; `<n0>` to `<n9>` are also digits |
-| `<LED_ON>` `<LED_OFF>` `<LED_TOGGLE>` `<ALL>` | act on the LEDs that follow, or on all of them |
-| `<LED_INC>` `<LED_DEC>` | add or subtract 1 on the 16 LEDs, read as a binary number |
-| `<VGA_SHOW>` `<VGA_CLEAR>` | draw a shape or clear the screen |
-| `<star>` `<circle>` `<square>` `<triangle>` `<heart>` | shape |
-| `<red>` `<green>` `<blue>` `<yellow>` `<cyan>` `<magenta>` `<white>` | colour |
-| `<SEG>` `<SEG_OFF>` | show digits on the 7-segment display, or turn it off |
-| `<SW_READ>` `<SW_END>` | ask for the switches; end of the list inserted by the board |
-| `<EVERY>` `<STOP>` | repeat the next action every N seconds; stop the timer |
+| `<n0>` … `<n15>` | index, coordinate or colour; `<n0>` to `<n9>` are also decimal digits |
+| `<LED>` `<LEDS>` `<SW>` `<SWS>` `<BTN>` `<SEG>` `<TIME>` `<RND>` | one LED or all 16, one switch or all 16, button, 7-segment number, uptime in seconds, random number |
+| `<A>` `<B>` `<C>` `<D>` | variables, one set per task |
+| `<ON>` `<OFF>` `<TOG>` | act on LEDs; `<OFF><SEG>` clears the display |
+| `<SET>` `<ADD>` `<SUB>` `<MUL>` `<DIV>` `<ROL>` `<ROR>` | arithmetic and rotation, 16-bit signed |
+| `<DRAW>` `<CLS>` | draw a shape, clear the screen |
+| `<LOOP>` `<REP>` `<IF>` `<ELSE>` `<END>` `<EQ>` `<LT>` `<GT>` | control flow |
+| `<WAIT>` `<TICK>` `<WHEN>` | wait for seconds, for tenths of a second, or until a condition becomes true |
+| `<STOP>` | end the other tasks |
+| `<READ>` `<GOT>` | ask the board for a value; end of the inserted value |
 
-Three more are reserved. A full exchange looks like this:
-
-```
-<end><user>blink led 4 every 2 seconds<karl><EVERY><n2><LED_TOGGLE><n4>Ok, LD4 blinks every 2 seconds.<end>
-```
+Seven more are reserved. [`karl/isa.py`](karl/isa.py) holds the full definition of the instruction set and the simulator that serves as its reference.
 
 ## Training
 
-**Data.** The stories are [TinyStories V2](https://huggingface.co/datasets/roneneldan/TinyStories), 853 million tokens once encoded; 30% of them are preceded by a request such as "tell me a story about a cat". The commands are synthetic: [`karl/commands.py`](karl/commands.py) combines phrasings, politeness, typos and expected actions into a 55-million-token corpus.
+**Data.** The commands are synthetic. [`karl/commands.py`](karl/commands.py) combines phrasings, politeness, typos and the matching programs into about 1.2 billion tokens of conversations. They cover every instruction: sequences, loops, conditions, animations, drawings, arithmetic, reading and follow-up requests. The stories are [TinyStories V2](https://huggingface.co/datasets/roneneldan/TinyStories), about 1 billion tokens once encoded, and mostly serve to teach English.
 
 **Two stages, on one RTX 3060 (12 GB):**
 
 | Stage | Tokens | Share of commands | Time |
 |---|---|---|---|
-| Floating point, from scratch | 4.0 billion (61,035 steps) | 15% | about 2 h 15 min |
-| Quantization-aware fine-tuning | 0.8 billion (12,207 steps) | 20% | 29 min |
+| Floating point, from scratch | 4.0 billion (61,035 steps) | 75% | 2 h 10 min |
+| Quantization-aware fine-tuning | 0.8 billion (12,207 steps) | 75% | 30 min |
 
-Each step uses 256 sequences of 256 tokens, with AdamW and a cosine learning rate. The timer commands were only added for the second stage.
+Each step uses 256 sequences of 256 tokens, with AdamW and a cosine learning rate. Fine-tuning simulates the rounding of the hardware during training, so the model learns to work with it. Because the board keeps the conversation in context, this stage also mixes stories and commands in the same sequence for 20% of the command rows.
 
-**What happens to the loss.** This is the validation loss on stories, where lower is better:
+**What happens to the loss.** Lower is better. Story loss is the one that keeps falling; commands level off early.
 
-| Point in training | Loss |
+| Point in training | Stories | Commands |
+|---|---|---|
+| Floating point, step 1,000 | 1.469 | 0.686 |
+| Floating point, step 13,000 | 1.092 | 0.635 |
+| Floating point, final | 0.933 | 0.623 |
+| Same weights, quantized without fine-tuning | 1.035 | |
+| After quantization-aware fine-tuning | 0.976 | 0.630 |
+
+The command loss cannot approach zero, since the corpus picks requests and answers at random.
+
+### Results
+
+These scores are for the integer model, the one the board runs. A program counts as right if it has the same effect as the expected one in the simulator, with switches and buttons changing at random.
+
+| Test | Right |
 |---|---|
-| Floating point, step 1,000 | 1.414 |
-| Floating point, step 13,000 | 1.131 |
-| Floating point, final | 1.014 |
-| Same weights, quantized without fine-tuning | 1.141 |
-| After quantization-aware fine-tuning | 1.071 |
+| 1,000 requests from the generator, with phrasings kept out of training | 99.7% |
+| 109 hand-written requests, used to improve the generator | 103 (94%) |
+| The same 109, right after a story | 103 (94%) |
+| **80 other hand-written requests, never used to correct anything** | **73 (91%)** |
 
-Fine-tuning simulates the rounding of the hardware during training, so the model learns to work with it. It recovers a little over half of what quantization costs.
+The last line is the best guess for real use: expect about one request in ten to be misunderstood when you phrase it your own way.
 
-**Results.** These scores are for the integer model, the one the board runs. The requests use phrasings kept out of the training data; an action counts only if every token is right.
-
-| Test | Exact |
-|---|---|
-| LED, VGA and 7-segment actions | 99.8% |
-| Timer actions | 97.3% |
-| No action when none is needed | 99.6% |
-| Full answer after reading the switches | 96.3% |
-
-The test draws 1,000 requests, plus 300 for the switch answers. They come from the same generator as the training data, so expect lower scores on wording it never anticipated.
-
-### Quantization
+### Number formats
 
 | Value | Format |
 |---|---|
@@ -198,18 +225,21 @@ The normalised activations need 12 bits because one dimension reaches about 15 t
 
 [`karl/quant.py`](karl/quant.py) contains `IntKarl`, an integer-only model in which every operation matches the RTL. It is the reference for everything else:
 
-- **Core, in simulation:** all 128,772 intermediate values over 6 tokens are identical, and so are all 160 chosen tokens of a longer run that wraps the attention cache.
-- **Core, on the board:** 400 out of 400 next-token choices are identical.
-- **Tokenizer, in simulation:** 153 lines, 2,193 tokens, identical to the Python version.
-- **Start-up, on the board:** 8 out of 8 restarts from flash succeeded.
+- **Core, in simulation:** 42,828 intermediate values over 2 tokens are identical with the current weights. The core has not changed since the first version, where 160 tokens were also checked across a wrap of the attention cache.
+- **Core, on the board:** 800 out of 800 next-token choices are identical, 400 on stories and 400 on commands.
+- **Coprocessor, in simulation:** 157,475 steps identical to the Python simulator, including 4,018 deliberately damaged programs.
+- **GPU, in simulation:** 10 images, 224 drawing commands, no pixel differs.
+- **Tokenizer, in simulation:** 153 lines, 2,607 tokens, identical to the Python version.
+- **Start-up, on the board:** 3 out of 3 restarts from flash succeeded.
 
 ## Limits
 
+- It makes mistakes on unusual wording. `erase everything on the screen` turns the LEDs off, and `turn on leds 1 2 and 3` forgets the third one.
+- Division is the weakest instruction: `divide 318 by 81` is sometimes written as a subtraction.
+- With four programs running, even a one-off command replaces one of them.
 - Stories are grammatical, but their logic drifts and they sometimes ignore the requested subject.
-- Karl forgets everything between two requests, so `turn it off` has nothing to refer to.
 - It speaks English only and drops accented letters. A line holds at most 255 characters.
-- It still makes mistakes. Asked `is SW1 down?` with the switch up, it has answered "Yes, SW1 is up."
-- Timing depends on the place-and-route seed: of the 11 we tried on the final design, two reached 100 MHz (101.8 and 108.0 MHz). After any change to the RTL, try several seeds.
+- Timing depends on the place-and-route seed: 4 of the 12 we tried reached 100 MHz. After any change to the RTL, try several seeds.
 
 ## Build it yourself
 
@@ -223,20 +253,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 mkdir -p data && cd data
 for s in train valid; do wget https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-$s.txt; done
 cd ..
-.venv/bin/python karl/encode_corpus.py
-.venv/bin/python karl/train.py --name karl1_float --gtok 4
-.venv/bin/python karl/train.py --name karl1_q --qat runs/karl1_float/ckpt.pt --gtok 0.8 --lr 3e-4 --cmd-frac 0.2
-mkdir -p rtl/build && .venv/bin/python karl/export.py runs/karl1_q/ckpt.pt    # writes rtl/build/karl.bin
+.venv/bin/python karl/encode_corpus.py 850       # number of command chunks; writes data/v2/
+.venv/bin/python karl/train.py --name karl2_float --gtok 4 --cmd-frac 0.75
+.venv/bin/python karl/train.py --name karl2_q --qat runs/karl2_float/ckpt.pt --gtok 0.8 --lr 3e-4 --cmd-frac 0.75
+.venv/bin/python karl/evalcmd.py runs/karl2_q/ckpt.pt final
+mkdir -p rtl/build && .venv/bin/python karl/export.py runs/karl2_q/ckpt.pt    # writes rtl/build/karl.bin
 ```
 
 `karl/vocab.json` is included. Running `karl/build_vocab.py` again produces a different vocabulary, and the model must then be retrained.
 
-Our first stage was interrupted at step 13,000 to fix a flaw in the command corpus, and the timer phrases were added before the second stage. A run from scratch will therefore not give exactly the same weights.
+`karl/handtest.txt` and `karl/handtest2.txt` are the two hand-written test sets. Do not use the second one to correct the generator, or it stops measuring anything.
 
 </details>
 
 <details>
-<summary><b>Build the bitstream</b> (about 5 minutes)</summary>
+<summary><b>Build the bitstream</b> (several place-and-route runs)</summary>
 
 The scripts expect two toolchains in `tools/`:
 
@@ -244,11 +275,11 @@ The scripts expect two toolchains in `tools/`:
 - `tools/openxc7`: nextpnr and `fpga-as` from the [openXC7 toolchain installer](https://github.com/openXC7/toolchain-installer), built with `INSTALL_PREFIX=$PWD/tools/openxc7`. We used nextpnr commit `12b4fb47`.
 
 ```bash
-XDC=$PWD/rtl/top/karl_top.xdc PNR_ARGS="--seed 3" rtl/build.sh karl_top $(cat rtl/core_files.txt rtl/top_files.txt) rtl/top/karl_top.vhd
+rtl/seeds.sh 1 12 5                        # synthesis, then seeds 1 to 12, five at a time
 .venv/bin/python rtl/crit.py karl_top      # critical path, with VHDL names
 ```
 
-The result is `rtl/build/karl_top.bit`. DSP blocks are instantiated by hand because Yosys inference gave us a wrong netlist on one design.
+The fastest seed that reaches 100 MHz is kept in `rtl/build/karl_top_v2.bit`. Ours is seed 7. `karl/gen_shapes.py` regenerates the GPU's shape table. DSP blocks are instantiated by hand because Yosys inference gave us a wrong netlist on one design.
 
 </details>
 
@@ -260,14 +291,24 @@ The result is `rtl/build/karl_top.bit`. DSP blocks are instantiated by hand beca
 .venv/bin/python rtl/sim/gen_terminal.py
 rtl/sim.sh tb_terminal rtl/lib/ram_sdp.vhd rtl/lib/terminal.vhd rtl/sim/tb_terminal.vhd
 
+# Coprocessor and GPU against the Python simulator, then the agent
+.venv/bin/python rtl/sim/gen_coproc.py
+rtl/sim.sh tb_coproc rtl/lib/coproc.vhd rtl/sim/tb_coproc.vhd
+.venv/bin/python rtl/sim/gen_gpu.py
+rtl/sim.sh tb_gpu rtl/lib/shape_pkg.vhd rtl/lib/gpu.vhd rtl/sim/tb_gpu.vhd
+rtl/sim.sh tb_agent rtl/lib/coproc.vhd rtl/lib/agent.vhd rtl/sim/tb_agent.vhd
+
 # Inference core against the integer model: 2 tokens, every intermediate value
 # (needs a checkpoint, the encoded data and a GPU)
 rtl/sim/core/build.sh
-.venv/bin/python rtl/sim/core/check.py runs/karl1_q/ckpt.pt 2 2
+.venv/bin/python rtl/sim/core/check.py runs/karl2_q/ckpt.pt 2 2
 
-# On the board: compares with the weights in rtl/build/karl.bin (needs the encoded data and a GPU)
-.venv/bin/python karl/board_check.py 300
+# On the board: LEDs, display and tasks, then a few requests in English
 .venv/bin/python karl/board_test.py
+
+# On the board: every token choice against the integer model
+.venv/bin/python karl/board_check.py ref prebuilt/karl.bin   # reference, needs the encoded data
+.venv/bin/python karl/board_check.py
 ```
 
 The board tests use a binary protocol, entered with bytes `FF B1` and left with `FE`. Close your serial terminal before running them.
@@ -278,7 +319,7 @@ The board tests use a binary protocol, entered with bytes `FF B1` and left with 
 
 | Path | Contents |
 |---|---|
-| `karl/` | tokenizer, corpus, model, training, quantization, export, board scripts |
+| `karl/` | tokenizer, corpus, instruction set and simulator, model, training, quantization, export, board scripts |
 | `rtl/lib/` | VHDL modules; `karl_core.vhd` is the inference core |
 | `rtl/top/` | top level and pin constraints |
 | `rtl/sim/` | testbenches |

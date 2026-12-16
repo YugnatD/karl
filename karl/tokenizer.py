@@ -5,12 +5,8 @@ import numpy as np
 
 HERE = Path(__file__).parent
 VOCAB_FILE = HERE / "vocab.json"
-V, MAXLEN, NSPECIAL = 512, 8, 48
-SPECIALS = (["<end>", "<user>", "<karl>", "<LED_ON>", "<LED_OFF>", "<LED_TOGGLE>", "<ALL>"]
-            + [f"<n{i}>" for i in range(16)]
-            + ["<VGA_SHOW>", "<VGA_CLEAR>", "<star>", "<circle>", "<square>", "<triangle>", "<heart>"]
-            + ["<red>", "<green>", "<blue>", "<yellow>", "<cyan>", "<magenta>", "<white>", "<SEG>", "<SEG_OFF>", "<SW_READ>", "<SW_END>", "<EVERY>", "<LED_INC>", "<STOP>", "<LED_DEC>"])
-SPECIALS += [f"<reserved{i}>" for i in range(NSPECIAL - len(SPECIALS))]
+from isa import SPECIALS
+V, MAXLEN, NSPECIAL = 512, 8, 64
 CHARS = ["\n"] + [chr(c) for c in range(32, 127)]
 
 def _lib():

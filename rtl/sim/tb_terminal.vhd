@@ -19,7 +19,7 @@ begin clk <= not clk after 5 ns;
       for i in 1 to n loop
         read(l, v); wait until rising_edge(clk) and pv = '1' for 20 us; assert pv = '1' report "pas de token, ligne " & integer'image(m) severity failure;
         assert to_integer(pt) = v report "ligne " & integer'image(m) & " token " & integer'image(i) & " : " & integer'image(to_integer(pt)) & " attendu " & integer'image(v) severity failure;
-        assert (pl = '1') = (i = n) and (pc = '1') = (i = 1) report "drapeaux" severity failure; tot := tot + 1; wait until falling_edge(clk);
+        assert (pl = '1') = (i = n) and (pc = '1') = (i = 1 and m = 0) report "drapeaux" severity failure; tot := tot + 1; wait until falling_edge(clk);
       end loop;
       wait for 1 us; base := on_i;
       for i in 0 to ng - 1 loop wait until falling_edge(clk); gt <= to_unsigned(gs(i), 9); gv <= '1'; if i = ng - 1 then gd <= '1'; end if; wait until falling_edge(clk); gv <= '0'; gd <= '0'; wait for 500 ns; end loop; wait for 1 us;
