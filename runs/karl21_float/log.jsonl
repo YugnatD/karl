@@ -1,0 +1,62 @@
+{"step": 1000, "train": 0.9884, "val": 1.4288, "val_cmd": 0.7219, "min": 2.2, "ktok_s": 507}
+{"step": 2000, "train": 0.9111, "val": 1.277, "val_cmd": 0.6841, "min": 4.2, "ktok_s": 515}
+{"step": 3000, "train": 0.8805, "val": 1.2207, "val_cmd": 0.6679, "min": 6.3, "ktok_s": 517}
+{"step": 4000, "train": 0.8865, "val": 1.1839, "val_cmd": 0.662, "min": 8.4, "ktok_s": 518}
+{"step": 5000, "train": 0.8551, "val": 1.1628, "val_cmd": 0.6568, "min": 10.5, "ktok_s": 519, "cmd": {"tout": 0.989, "add": 0.8, "anim": 1.0, "blink": 0.974, "chat": 0.994, "combo": 0.946, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 0.96, "pair": 1.0, "prog": 0.935, "react": 1.0, "read": 1.0, "simple": 0.984, "stop": 1.0, "two": 1.0, "unk": 0.996, "reponse": 0.9876}, "main": "104/109"}
+{"step": 6000, "train": 0.8521, "val": 1.1455, "val_cmd": 0.6542, "min": 12.7, "ktok_s": 515}
+{"step": 7000, "train": 0.8336, "val": 1.1312, "val_cmd": 0.6518, "min": 14.8, "ktok_s": 516}
+{"step": 8000, "train": 0.837, "val": 1.1215, "val_cmd": 0.6494, "min": 16.9, "ktok_s": 516}
+{"step": 9000, "train": 0.8417, "val": 1.1134, "val_cmd": 0.6485, "min": 19.0, "ktok_s": 517}
+{"step": 10000, "train": 0.8291, "val": 1.1053, "val_cmd": 0.6486, "min": 21.1, "ktok_s": 518, "cmd": {"tout": 0.991, "add": 1.0, "anim": 1.0, "blink": 0.921, "chat": 1.0, "combo": 0.946, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 0.974, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 0.984, "stop": 0.993, "two": 1.0, "unk": 0.996, "reponse": 0.9959}, "main": "104/109"}
+{"step": 11000, "train": 0.8296, "val": 1.0966, "val_cmd": 0.6452, "min": 23.3, "ktok_s": 515}
+{"step": 12000, "train": 0.8301, "val": 1.0906, "val_cmd": 0.6447, "min": 25.4, "ktok_s": 516}
+{"step": 13000, "train": 0.8302, "val": 1.0863, "val_cmd": 0.6463, "min": 27.5, "ktok_s": 516}
+{"step": 14000, "train": 0.8253, "val": 1.0804, "val_cmd": 0.6432, "min": 29.6, "ktok_s": 517}
+{"step": 15000, "train": 0.8268, "val": 1.0748, "val_cmd": 0.6444, "min": 31.7, "ktok_s": 517, "cmd": {"tout": 0.994, "add": 1.0, "anim": 1.0, "blink": 0.974, "chat": 1.0, "combo": 0.973, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 0.96, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 0.977, "simple": 1.0, "stop": 1.0, "two": 0.941, "unk": 0.996, "reponse": 1.0}, "main": "108/109"}
+{"step": 16000, "train": 0.8237, "val": 1.0704, "val_cmd": 0.644, "min": 33.9, "ktok_s": 516}
+{"step": 17000, "train": 0.8147, "val": 1.0678, "val_cmd": 0.6418, "min": 36.0, "ktok_s": 516}
+{"step": 18000, "train": 0.8196, "val": 1.0635, "val_cmd": 0.6407, "min": 38.1, "ktok_s": 516}
+{"step": 19000, "train": 0.8265, "val": 1.0584, "val_cmd": 0.6408, "min": 40.2, "ktok_s": 517}
+{"step": 20000, "train": 0.8185, "val": 1.056, "val_cmd": 0.6401, "min": 42.3, "ktok_s": 517, "cmd": {"tout": 0.998, "add": 1.0, "anim": 1.0, "blink": 0.974, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 0.978, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 0.9917}, "main": "108/109"}
+{"step": 21000, "train": 0.806, "val": 1.0514, "val_cmd": 0.6403, "min": 44.5, "ktok_s": 516}
+{"step": 22000, "train": 0.8068, "val": 1.0494, "val_cmd": 0.6412, "min": 46.6, "ktok_s": 516}
+{"step": 23000, "train": 0.8022, "val": 1.0436, "val_cmd": 0.64, "min": 48.6, "ktok_s": 516}
+{"step": 24000, "train": 0.7972, "val": 1.0395, "val_cmd": 0.6384, "min": 50.7, "ktok_s": 517}
+{"step": 25000, "train": 0.8233, "val": 1.0381, "val_cmd": 0.6382, "min": 52.8, "ktok_s": 517, "cmd": {"tout": 0.997, "add": 1.0, "anim": 1.0, "blink": 0.974, "chat": 1.0, "combo": 0.973, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 0.978, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "108/109"}
+{"step": 26000, "train": 0.7948, "val": 1.0346, "val_cmd": 0.6383, "min": 55.0, "ktok_s": 516}
+{"step": 27000, "train": 0.8026, "val": 1.0304, "val_cmd": 0.6369, "min": 57.1, "ktok_s": 516}
+{"step": 28000, "train": 0.7996, "val": 1.0283, "val_cmd": 0.6375, "min": 59.2, "ktok_s": 516}
+{"step": 29000, "train": 0.8066, "val": 1.0239, "val_cmd": 0.635, "min": 61.3, "ktok_s": 517}
+{"step": 30000, "train": 0.7931, "val": 1.0206, "val_cmd": 0.6365, "min": 63.4, "ktok_s": 517, "cmd": {"tout": 0.999, "add": 1.0, "anim": 1.0, "blink": 0.974, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "108/109"}
+{"step": 31000, "train": 0.8016, "val": 1.0164, "val_cmd": 0.6334, "min": 65.6, "ktok_s": 516}
+{"step": 32000, "train": 0.8003, "val": 1.0125, "val_cmd": 0.6335, "min": 67.7, "ktok_s": 516}
+{"step": 33000, "train": 0.7815, "val": 1.0092, "val_cmd": 0.6342, "min": 69.8, "ktok_s": 516}
+{"step": 34000, "train": 0.7889, "val": 1.0052, "val_cmd": 0.6334, "min": 71.9, "ktok_s": 517}
+{"step": 35000, "train": 0.7847, "val": 1.0024, "val_cmd": 0.6317, "min": 74.0, "ktok_s": 517, "cmd": {"tout": 0.999, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 0.96, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "107/109"}
+{"step": 36000, "train": 0.7974, "val": 0.9987, "val_cmd": 0.6308, "min": 76.2, "ktok_s": 516}
+{"step": 37000, "train": 0.7904, "val": 0.9942, "val_cmd": 0.6305, "min": 78.3, "ktok_s": 516}
+{"step": 38000, "train": 0.7783, "val": 0.9911, "val_cmd": 0.6319, "min": 80.4, "ktok_s": 516}
+{"step": 39000, "train": 0.7858, "val": 0.9875, "val_cmd": 0.6315, "min": 82.5, "ktok_s": 517}
+{"step": 40000, "train": 0.7881, "val": 0.9847, "val_cmd": 0.6292, "min": 84.6, "ktok_s": 517, "cmd": {"tout": 1.0, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 0.9959}, "main": "105/109"}
+{"step": 41000, "train": 0.796, "val": 0.9818, "val_cmd": 0.6289, "min": 86.8, "ktok_s": 516}
+{"step": 42000, "train": 0.7725, "val": 0.9783, "val_cmd": 0.6273, "min": 88.9, "ktok_s": 516}
+{"step": 43000, "train": 0.776, "val": 0.9744, "val_cmd": 0.6286, "min": 90.9, "ktok_s": 516}
+{"step": 44000, "train": 0.777, "val": 0.9711, "val_cmd": 0.6275, "min": 93.0, "ktok_s": 517}
+{"step": 45000, "train": 0.7804, "val": 0.9677, "val_cmd": 0.6265, "min": 95.1, "ktok_s": 517, "cmd": {"tout": 1.0, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "107/109"}
+{"step": 46000, "train": 0.7852, "val": 0.9655, "val_cmd": 0.6279, "min": 97.3, "ktok_s": 516}
+{"step": 47000, "train": 0.7786, "val": 0.9613, "val_cmd": 0.6272, "min": 99.4, "ktok_s": 516}
+{"step": 48000, "train": 0.7728, "val": 0.9584, "val_cmd": 0.627, "min": 101.5, "ktok_s": 516}
+{"step": 49000, "train": 0.764, "val": 0.9558, "val_cmd": 0.6258, "min": 103.6, "ktok_s": 517}
+{"step": 50000, "train": 0.7619, "val": 0.9534, "val_cmd": 0.6249, "min": 105.7, "ktok_s": 517, "cmd": {"tout": 1.0, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "107/109"}
+{"step": 51000, "train": 0.7772, "val": 0.9511, "val_cmd": 0.6249, "min": 107.9, "ktok_s": 516}
+{"step": 52000, "train": 0.7661, "val": 0.9482, "val_cmd": 0.6253, "min": 110.0, "ktok_s": 516}
+{"step": 53000, "train": 0.7754, "val": 0.9462, "val_cmd": 0.6242, "min": 112.1, "ktok_s": 516}
+{"step": 54000, "train": 0.7565, "val": 0.9443, "val_cmd": 0.624, "min": 114.2, "ktok_s": 517}
+{"step": 55000, "train": 0.7593, "val": 0.9424, "val_cmd": 0.6244, "min": 116.3, "ktok_s": 517, "cmd": {"tout": 1.0, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "107/109"}
+{"step": 56000, "train": 0.7593, "val": 0.941, "val_cmd": 0.6238, "min": 118.5, "ktok_s": 516}
+{"step": 57000, "train": 0.7759, "val": 0.9398, "val_cmd": 0.6238, "min": 120.6, "ktok_s": 516}
+{"step": 58000, "train": 0.7635, "val": 0.9389, "val_cmd": 0.6236, "min": 122.7, "ktok_s": 516}
+{"step": 59000, "train": 0.7506, "val": 0.9382, "val_cmd": 0.6235, "min": 124.8, "ktok_s": 517}
+{"step": 60000, "train": 0.7549, "val": 0.9374, "val_cmd": 0.6232, "min": 126.9, "ktok_s": 517, "cmd": {"tout": 0.999, "add": 1.0, "anim": 1.0, "blink": 0.974, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "107/109"}
+{"step": 61000, "train": 0.7787, "val": 0.9371, "val_cmd": 0.6232, "min": 129.1, "ktok_s": 516}
+{"step": 61035, "train": 0.7574, "val": 0.9372, "val_cmd": 0.6233, "min": 129.2, "ktok_s": 516, "cmd": {"tout": 1.0, "add": 1.0, "anim": 1.0, "blink": 1.0, "chat": 1.0, "combo": 1.0, "count": 1.0, "delay": 1.0, "every": 1.0, "follow": 1.0, "math": 1.0, "multi": 1.0, "pair": 1.0, "prog": 1.0, "react": 1.0, "read": 1.0, "simple": 1.0, "stop": 1.0, "two": 1.0, "unk": 1.0, "reponse": 1.0}, "main": "107/109"}

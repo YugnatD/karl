@@ -29,7 +29,7 @@ The tokenizer, the network, the sampling, the coprocessor and the GPU are all cu
 | Model | 3,276,800 parameters, int4 weights, 512-token vocabulary |
 | Speed | 13.4 tokens/s, about 2 s for a simple command |
 | Context | 128 tokens, kept from one request to the next |
-| Accuracy | 73 of 80 free-form requests understood ([details](#results)) |
+| Accuracy | 77 of 80 free-form requests understood ([details](#results)) |
 | Start-up | under 6 s from flash, no PC needed |
 | Training | about 2 h 40 min on one RTX 3060 |
 
@@ -173,7 +173,7 @@ Seven more are reserved. [`karl/isa.py`](karl/isa.py) holds the full definition 
 
 ## Training
 
-**Data.** The commands are synthetic. [`karl/commands.py`](karl/commands.py) combines phrasings, politeness, typos and the matching programs into about 1.2 billion tokens of conversations. They cover every instruction: sequences, loops, conditions, animations, drawings, arithmetic, reading and follow-up requests. The stories are [TinyStories V2](https://huggingface.co/datasets/roneneldan/TinyStories), about 1 billion tokens once encoded, and mostly serve to teach English.
+**Data.** The commands are synthetic. [`karl/commands.py`](karl/commands.py) combines phrasings, politeness, typos and the matching programs into about 1.35 billion tokens of conversations. They cover every instruction: sequences, loops, conditions, animations, drawings, arithmetic, reading and follow-up requests. Requests are also composed from smaller parts (a target, an action, a delay, a period, an event, a repeat count), so the model sees combinations rather than fixed sentences. The stories are [TinyStories V2](https://huggingface.co/datasets/roneneldan/TinyStories), about 1 billion tokens once encoded, and mostly serve to teach English.
 
 **Two stages, on one RTX 3060 (12 GB):**
 
@@ -188,11 +188,11 @@ Each step uses 256 sequences of 256 tokens, with AdamW and a cosine learning rat
 
 | Point in training | Stories | Commands |
 |---|---|---|
-| Floating point, step 1,000 | 1.469 | 0.686 |
-| Floating point, step 13,000 | 1.092 | 0.635 |
-| Floating point, final | 0.933 | 0.623 |
-| Same weights, quantized without fine-tuning | 1.035 | |
-| After quantization-aware fine-tuning | 0.976 | 0.630 |
+| Floating point, step 1,000 | 1.429 | 0.722 |
+| Floating point, step 13,000 | 1.086 | 0.646 |
+| Floating point, final | 0.937 | 0.623 |
+| Same weights, quantized without fine-tuning | 1.025 | |
+| After quantization-aware fine-tuning | 0.978 | 0.631 |
 
 The command loss cannot approach zero, since the corpus picks requests and answers at random.
 
@@ -202,12 +202,15 @@ These scores are for the integer model, the one the board runs. A program counts
 
 | Test | Right |
 |---|---|
-| 1,000 requests from the generator, with phrasings kept out of training | 99.7% |
-| 109 hand-written requests, used to improve the generator | 103 (94%) |
-| The same 109, right after a story | 103 (94%) |
-| **80 other hand-written requests, never used to correct anything** | **73 (91%)** |
+| 1,000 requests from the generator, with phrasings kept out of training | 100% |
+| 109 hand-written requests, used to improve the generator | 106 (97%) |
+| The same 109, right after a story | 105 (96%) |
+| **80 other hand-written requests, never used to correct anything** | **77 (96%)** |
+| **611 more hand-written requests, never used to correct anything** | **584 (96%)** |
 
-The last line is the best guess for real use: expect about one request in ten to be misunderstood when you phrase it your own way.
+The last two lines are the best guess for real use, and still a little flattering: the generator happens to produce about a quarter of these sentences word for word. Expect roughly one request in twenty to be misunderstood when you phrase it your own way.
+
+Version 2.1 changed only the training data, so the bitstream is the one from version 2. With the version 2 weights, the same four hand-written lines read 103, 103, 73 and 511.
 
 ### Number formats
 
@@ -234,8 +237,8 @@ The normalised activations need 12 bits because one dimension reaches about 15 t
 
 ## Limits
 
-- It makes mistakes on unusual wording. `erase everything on the screen` turns the LEDs off, and `turn on leds 1 2 and 3` forgets the third one.
-- Division is the weakest instruction: `divide 318 by 81` is sometimes written as a subtraction.
+- It makes mistakes on unusual wording. `make LD9 bright` rotates the LEDs, and `i need light 10` turns LD10 off.
+- It sometimes writes a program for a request it should decline.
 - With four programs running, even a one-off command replaces one of them.
 - Stories are grammatical, but their logic drifts and they sometimes ignore the requested subject.
 - It speaks English only and drops accented letters. A line holds at most 255 characters.
@@ -253,16 +256,16 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 mkdir -p data && cd data
 for s in train valid; do wget https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-$s.txt; done
 cd ..
-.venv/bin/python karl/encode_corpus.py 850       # number of command chunks; writes data/v2/
-.venv/bin/python karl/train.py --name karl2_float --gtok 4 --cmd-frac 0.75
-.venv/bin/python karl/train.py --name karl2_q --qat runs/karl2_float/ckpt.pt --gtok 0.8 --lr 3e-4 --cmd-frac 0.75
-.venv/bin/python karl/evalcmd.py runs/karl2_q/ckpt.pt final
-mkdir -p rtl/build && .venv/bin/python karl/export.py runs/karl2_q/ckpt.pt    # writes rtl/build/karl.bin
+.venv/bin/python karl/encode_corpus.py 850       # number of command chunks; writes data/v21/
+.venv/bin/python karl/train.py --name karl21_float --gtok 4 --cmd-frac 0.75
+.venv/bin/python karl/train.py --name karl21_q --qat runs/karl21_float/ckpt.pt --gtok 0.8 --lr 3e-4 --cmd-frac 0.75
+.venv/bin/python karl/evalcmd.py runs/karl21_q/ckpt.pt final
+mkdir -p rtl/build && .venv/bin/python karl/export.py runs/karl21_q/ckpt.pt    # writes rtl/build/karl.bin
 ```
 
 `karl/vocab.json` is included. Running `karl/build_vocab.py` again produces a different vocabulary, and the model must then be retrained.
 
-`karl/handtest.txt` and `karl/handtest2.txt` are the two hand-written test sets. Do not use the second one to correct the generator, or it stops measuring anything.
+`karl/handtest.txt`, `karl/handtest2.txt` and `karl/handtest3.txt` are the hand-written test sets. Do not use the last two to correct the generator, or they stop measuring anything.
 
 </details>
 
@@ -301,7 +304,7 @@ rtl/sim.sh tb_agent rtl/lib/coproc.vhd rtl/lib/agent.vhd rtl/sim/tb_agent.vhd
 # Inference core against the integer model: 2 tokens, every intermediate value
 # (needs a checkpoint, the encoded data and a GPU)
 rtl/sim/core/build.sh
-.venv/bin/python rtl/sim/core/check.py runs/karl2_q/ckpt.pt 2 2
+.venv/bin/python rtl/sim/core/check.py runs/karl21_q/ckpt.pt 2 2
 
 # On the board: LEDs, display and tasks, then a few requests in English
 .venv/bin/python karl/board_test.py

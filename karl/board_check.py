@@ -9,7 +9,7 @@ if sys.argv[1:2] == ["ref"]:
     dev = "cuda" if torch.cuda.is_available() else "cpu"; img = sys.argv[2] if len(sys.argv) > 2 else "prebuilt/karl.bin"; N = int(sys.argv[3]) if len(sys.argv) > 3 else 400; o = {}
     I = IntKarl({k: tuple(t.to(dev) for t in v) if isinstance(v, tuple) and torch.is_tensor(v[0]) else v for k, v in from_image(img).items()})
     for n in ("valid", "cmd_valid"):
-        ids = torch.from_numpy(np.fromfile(f"data/v2/{n}.bin", np.uint16)[1000:1000 + N].astype(np.int64))
+        ids = torch.from_numpy(np.fromfile(f"data/v21/{n}.bin", np.uint16)[1000:1000 + N].astype(np.int64))
         with torch.no_grad(): o[n] = [ids.tolist(), I.forward(ids[None].to(dev))[0].argmax(-1).tolist()]
     json.dump(o, open(REF, "w")); print(REF, "depuis", img); sys.exit()
 from board_ids import Board

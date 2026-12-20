@@ -1,11 +1,11 @@
-"""data/v2/{train,valid}.bin : histoires (30 % precedees d'une demande) ; data/v2/cmd_{train,valid}.bin : conversations de commandes."""
+"""data/v21/{train,valid}.bin : histoires (30 % precedees d'une demande), reprises de data/v2 si elles y sont ; data/v21/cmd_{train,valid}.bin : conversations de commandes."""
 import random, re, sys, zlib
 from multiprocessing import Pool
 from pathlib import Path
 import commands
 from tokenizer import *
 D = Path(__file__).parent.parent / "data"; EOT = b"<|endoftext|>"
-O = D / "v2"
+O = D / "v21"
 TK = Tokenizer(); SP = {s: bytes([0x80 + i]) for s, i in TK.sid.items()}; U, K = SP["<user>"], SP["<karl>"]
 NOUNS = ("cat dog bird bear rabbit fox frog fish lion tiger duck mouse monkey elephant bunny puppy kitten dragon princess robot car truck train boat ball doll "
          "tree flower garden farm forest park beach river cake cookie apple king queen wizard fairy pirate butterfly bee ant turtle horse cow pig sheep owl "
@@ -47,6 +47,8 @@ if __name__ == "__main__":
             with open(O / f"cmd_{s}.bin", "wb") as o: print("cmd", s, round(sum(o.write(x) for x in p.imap(enc_cmd, sd)) / 2e6, 1), "M tokens", flush=True)
         for s in ("valid", "train"):
             tot = 0
+            if (D / "v2" / f"{s}.bin").exists():                 # memes histoires que la v2
+                (O / f"{s}.bin").unlink(missing_ok=True); (O / f"{s}.bin").symlink_to(D / "v2" / f"{s}.bin"); continue
             with open(D / f"TinyStoriesV2-GPT4-{s}.txt", "rb") as f, open(O / f"{s}.bin", "wb") as o:
                 for x in p.imap(enc, chunks(f)): o.write(x); tot += len(x) // 2
                 print(s, round(tot / 1e6, 1), "M tokens", flush=True)

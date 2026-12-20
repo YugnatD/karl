@@ -1,7 +1,7 @@
 import sys, numpy as np, torch, torch.nn.functional as F
 from quant import *; from evalcmd import command_accuracy
 k = torch.load(sys.argv[1], map_location="cuda"); m = QKarl(Config(**k["cfg"])).cuda(); m.load_state_dict(k["model"]); print("pas", k["step"])
-D = {n: torch.from_numpy(np.fromfile(f"data/v2/{n}.bin", np.uint16).astype(np.int64)) for n in ("valid", "cmd_train")}
+D = {n: torch.from_numpy(np.fromfile(f"data/v21/{n}.bin", np.uint16).astype(np.int64)) for n in ("valid", "cmd_train")}
 def batch(n, bs, seed): g = torch.Generator().manual_seed(seed); i = torch.randint(len(D[n]) - 257, (bs, 1), generator=g); return D[n][i + torch.arange(257)].cuda()
 S = k.get("scales") or calibrate(m, [batch("valid", 48, 100 + i)[:, :-1] for i in range(4)] + [batch("cmd_train", 48, 200 + i)[:, :-1] for i in range(2)])
 def loss(f, n):

@@ -13,10 +13,10 @@ a.add_argument("--kv-heads", type=int, default=1); a.add_argument("--hidden", ty
 a.add_argument("--bs", type=int, default=256); a.add_argument("--T", type=int, default=256)
 a.add_argument("--lr", type=float, default=2e-3); a.add_argument("--steps", type=int)
 a.add_argument("--cmd-frac", type=float, default=0.7); a.add_argument("--resume", action="store_true")
-a.add_argument("--qat", help="checkpoint flottant a affiner avec poids et activations quantifies"); a = a.parse_args()
+a.add_argument("--data", default="v21"); a.add_argument("--qat", help="checkpoint flottant a affiner avec poids et activations quantifies"); a = a.parse_args()
 R = Path(__file__).parent.parent; out = R / "runs" / a.name; out.mkdir(parents=True, exist_ok=True)
 torch.manual_seed(0); torch.set_float32_matmul_precision("high")
-data = {s: torch.from_numpy(np.fromfile(R / f"data/v2/{s}.bin", np.uint16).astype(np.int16)).cuda() for s in ("train", "valid", "cmd_train", "cmd_valid")}
+data = {s: torch.from_numpy(np.fromfile(R / f"data/{a.data}/{s}.bin", np.uint16).astype(np.int16)).cuda() for s in ("train", "valid", "cmd_train", "cmd_valid")}
 off = torch.arange(a.T + 1, device="cuda")
 def batch(s, g, bs): return data[s][torch.randint(len(data[s]) - a.T - 1, (bs, 1), device="cuda", generator=g) + off].long()
 cfg = Config(kv_heads=a.kv_heads, hidden=a.hidden); m = (QKarl if a.qat else Karl)(cfg).cuda(); S = None

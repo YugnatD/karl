@@ -45,7 +45,7 @@ def command_accuracy(m, n=1000, seed=5, show=0):
 def story(n=110):
     """Fin d'histoire a mettre avant une demande : la carte garde le contexte."""
     import numpy as np
-    d = np.fromfile(Path(__file__).parent.parent / "data/v2/valid.bin", np.uint16)[:5000]; e = int(np.flatnonzero(d[200:] == 0)[0]) + 200; return d[e - n:e].tolist()
+    d = np.fromfile(Path(__file__).parent.parent / "data/v21/valid.bin", np.uint16)[:5000]; e = int(np.flatnonzero(d[200:] == 0)[0]) + 200; return d[e - n:e].tolist()
 def hand(m, show=False, f="handtest.txt", pre=()):
     T = [l.strip().rsplit(" = ", 1) for l in open(Path(__file__).parent / f) if l.strip() and l[0] != "#"]
     out = programs(m, [list(pre) + [0] + enc(prompt([(q, "", None, "")])) for q, _ in T]); ok = 0
@@ -61,4 +61,4 @@ if __name__ == "__main__":                # evalcmd.py <ckpt> [final] ; un check
         q, _ = load(sys.argv[1], "cuda"); m = IntKarl(export(q, k["scales"])); n = 600
     else: m = Karl(Config(**k["cfg"])).cuda(); m.load_state_dict(k["model"]); n = 2000
     print(command_accuracy(m, n, show=25)); print("phrases ecrites a la main :", hand(m, True)); print("les memes juste apres une histoire :", hand(m, pre=story()))
-    if "final" in sys.argv: print("second jeu, jamais utilise pour corriger :", hand(m, True, "handtest2.txt"))
+    if "final" in sys.argv: print("second jeu, jamais utilise pour corriger :", hand(m, True, "handtest2.txt")); print("troisieme jeu, idem :", hand(m, f="handtest3.txt"))
